@@ -502,26 +502,28 @@
 <!-- 6. 마무리 -->
 <section class="final" aria-labelledby="final-title">
   <div class="wrap">
-    <img src="images/chatzo-hello.webp" alt="" width="96" height="106" loading="lazy">
-    <h2 id="final-title">지금, 우리 아이<br>영어 말하기를 시작해 보세요</h2>
-    <div class="price-card" id="price-card">
-      <div class="pc-main">
-        <p class="pc-name" id="pc-name"></p>
-        <p class="pc-promo" id="pc-promo" hidden></p>
-        <div class="pc-per"><span>수업 1회</span><s id="pc-per-was" hidden></s><b id="pc-per"></b></div>
-        <dl class="pc-rows">
-          <div><dt>총 결제 금액</dt><dd><s id="pc-total-was" hidden></s><span class="pc-now"><b id="pc-total"></b></span></dd></div>
-          <div><dt>월 환산</dt><dd id="pc-month"></dd></div>
-        </dl>
-        <a href="#" class="btn btn-l pay-btn js-pay" data-pay="cur_final">결제하기</a>
-        <p class="pc-pay" id="pc-pay"></p>
-      </div>
-      <ul class="pc-list" id="pc-list"></ul>
+    <img src="images/chatzo-hello.webp"
+         alt=""
+         width="96"
+         height="106"
+         loading="lazy">
+
+    <h2 id="final-title">
+      지금, 우리 아이<br>
+      영어 말하기를 시작해 보세요
+    </h2>
+
+    <div style="display:flex; justify-content:center; margin-top:28px;">
+      <a href="https://smartstore.naver.com/englishchatter"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn-l"
+         style="min-width:240px;">
+        프로모션 확인하기
+      </a>
     </div>
-    <a href="#" class="to-main" data-nav="final_back">메인 페이지로 돌아가기</a>
   </div>
-</section>
-</main>
+</section></main>
 
 <footer>
   <div class="wrap">
@@ -537,9 +539,14 @@
 </footer>
 
 <div class="sticky" id="sticky-cta">
-  <div class="inner">
-    <a href="#" class="dock-promo" id="dock-promo" hidden></a>
-    <a href="#" class="btn  pay-btn js-pay" data-pay="cur_sticky">결제하기</a>
+  <div class="inner" style="display:flex; justify-content:center;">
+    <a href="https://smartstore.naver.com/englishchatter"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="btn"
+       style="width:100%; max-width:450px; box-sizing:border-box;">
+      프로모션 확인하기
+    </a>
   </div>
 </div>
 
@@ -1529,24 +1536,6 @@ var LEVEL_COLOR = [["var(--c1)","var(--c1s)"],["var(--c2)","var(--c2s)"],["var(-
   }
 })();
 
-/* ---------- 프로모션 하단 바 ---------- */
-(function(){
-  var p = CONFIG.promo, dock = document.getElementById("dock-promo");
-  if (!p || !p.active) return;
-  var until = "", dday = "";
-  if (p.endDate){
-    var end = new Date(p.endDate + "T23:59:59"), left = Math.ceil((end - new Date()) / 86400000);
-    if (isNaN(left) || left < 0) return;
-    var e = new Date(p.endDate + "T00:00:00");
-    until = (e.getMonth()+1) + "/" + e.getDate() + "(" + "일월화수목금토"[e.getDay()] + ")까지";
-    dday = left === 0 ? "오늘 마감" : "D-" + left;
-  }
-  dock.innerHTML = '<span class="promo-tag">⏰ '+(until || "11월 한정")+(dday ? ' <span class="dock-dbadge">'+dday+'</span>' : '')+'</span>'+
-    '<span>🔥 1:1 원어민 수업 <b>1회 '+p.perSession.toLocaleString("ko-KR")+'원</b></span><span class="dock-go">혜택 보기 →</span>';
-  dock.hidden = false;
-  document.body.classList.add("has-dock");
-  dock.addEventListener("click", function(){ track("promo_click", { promo_location:"cur_bottom_dock" }); });
-})();
 
 /* ---------- 메인 랜딩 연결 ---------- */
 (function(){
@@ -1569,54 +1558,6 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
   }, { passive:true });
 })();
 
-/* ---------- 가격 요약 카드 ---------- */
-(function(){
-  var K = CONFIG.package, p = CONFIG.promo, reg = CONFIG.regularPerSession, per = reg, promoOn = false, left = null, until = "";
-  if (p && p.active){
-    promoOn = true;
-    if (p.endDate){
-      var end = new Date(p.endDate + "T23:59:59"); left = Math.ceil((end - new Date()) / 86400000);
-      if (isNaN(left) || left < 0) promoOn = false;
-      var e = new Date(p.endDate + "T00:00:00"); until = (e.getMonth()+1) + "/" + e.getDate() + "까지";
-    }
-    if (promoOn) per = p.perSession;
-  }
-  function won(n){ return n.toLocaleString("ko-KR") + "원"; }
-  var total = per * K.sessions, regTotal = reg * K.sessions;
-  document.getElementById("pc-name").textContent = K.name;
-  document.getElementById("pc-per").textContent = won(per);
-  document.getElementById("pc-total").textContent = won(total);
-  document.getElementById("pc-month").textContent = won(Math.round(total / K.months)) + " × " + K.months + "개월";
-  document.getElementById("pc-pay").textContent = K.payment;
-  if (promoOn){
-    var pr = document.getElementById("pc-promo");
-    pr.innerHTML = "11월 한정 특별가" + (until ? " · " + until : "") + (left !== null ? ' <span class="dd">' + (left === 0 ? "오늘 마감" : "D-" + left) + "</span>" : "");
-    pr.hidden = false;
-    var w1 = document.getElementById("pc-per-was"); w1.textContent = won(reg); w1.hidden = false;
-    var w2 = document.getElementById("pc-total-was"); w2.textContent = won(regTotal); w2.hidden = false;
-    var off = Math.round((1 - total / regTotal) * 100);
-    if (off > 0) document.getElementById("pc-total").insertAdjacentHTML("afterend", '<span class="off">' + off + "%</span>");
-  }
-  document.getElementById("pc-list").innerHTML = K.perks.map(function(x){ return "<li>" + esc(x[0]) + (x[1] ? "<small>" + esc(x[1]) + "</small>" : "") + "</li>"; }).join("");
-})();
-
-/* ---------- 결제 버튼 ---------- */
-(function(){
-  var p = CONFIG.promo, per = CONFIG.regularPerSession;
-  if (p && p.active){
-    var ok = true;
-    if (p.endDate){ var end = new Date(p.endDate + "T23:59:59"); ok = !isNaN(end) && end >= new Date(); }
-    if (ok) per = p.perSession;
-  }
-  var won = per.toLocaleString("ko-KR") + "원";
-  document.querySelectorAll(".js-pay").forEach(function(btn){
-    if (CONFIG.payUrl) btn.href = CONFIG.payUrl;
-    btn.addEventListener("click", function(e){
-      track("payment_click", { pay_location: btn.dataset.pay, per_session: per });
-      if (!CONFIG.payUrl){ e.preventDefault(); alert("결제 링크가 아직 연결되지 않았습니다. (CONFIG.payUrl)"); }
-    });
-  });
-})();
 
 /* ---------- CTA → Calendly ---------- */
 var calendlyLoaded = false;
